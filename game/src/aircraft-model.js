@@ -26,7 +26,7 @@ function strut(a, b, radius, mat) {
 }
 
 /** The fuselage, lathed from a side profile (radius, station) then turned to run nose-forward. */
-function buildFuselage() {
+function buildFuselage(color) {
   const profile = [
     [0.0, -4.7], [0.12, -4.6], [0.28, -4.1], [0.44, -3.0], [0.6, -1.7], [0.72, -0.5],
     [0.76, 0.6], [0.74, 1.7], [0.7, 2.4], [0.0, 2.42],
@@ -34,7 +34,7 @@ function buildFuselage() {
   const geometry = new THREE.LatheGeometry(profile, 12);
   geometry.rotateX(-Math.PI / 2);
   geometry.scale(0.92, 1.08, 1);
-  return new THREE.Mesh(geometry, material(CREAM));
+  return new THREE.Mesh(geometry, material(color));
 }
 
 /** A registration decal for one side of the tail cone. */
@@ -81,17 +81,20 @@ function navLight(color, x, y, z) {
 }
 
 export class AircraftModel {
-  constructor() {
+  /** `livery` picks the body and accent colours: the player's KV-2 is cream and red. */
+  constructor(livery = {}) {
+    const body = livery.body ?? CREAM;
+    const accent = livery.accent ?? RED;
     this.root = new THREE.Group();
     this.root.name = 'kestrel-kv2';
-    const cream = material(CREAM);
-    const red = material(RED);
+    const cream = material(body);
+    const red = material(accent);
     const navy = material(NAVY);
     const metal = material(METAL);
     const tyre = material(TYRE);
     const glass = new THREE.MeshPhongMaterial({ color: 0x223a52, specular: 0xbfd7ee, shininess: 120, flatShading: true });
 
-    this.root.add(buildFuselage());
+    this.root.add(buildFuselage(body));
 
     // Engine cowling, spinner and propeller.
     const cowlGeometry = new THREE.CylinderGeometry(0.62, 0.74, 1.15, 12);
@@ -184,7 +187,7 @@ export class AircraftModel {
     this.root.add(stabiliser, this.elevator, fin, this.rudder);
 
     // Tricycle gear.
-    const spatMat = material(CREAM);
+    const spatMat = material(body);
     this.wheels = [];
     for (const side of [-1, 1]) {
       this.root.add(strut([side * 0.45, -0.6, 0.15], [side * 1.25, -1.05, 0.15], 0.06, metal));

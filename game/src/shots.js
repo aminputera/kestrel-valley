@@ -57,7 +57,7 @@ function landing(game) {
   mission.refreshMarkers();
   const field = airfieldById('pinecrest');
   const at = runwayWorld(field, -field.length / 2 - 300, -6);
-  game.aircraft.reset({ x: at.x, y: field.elevation + 24, z: at.z, heading: field.heading + 1, speed: 34, throttle: 0.3, fuel: 0.24, flaps: 2, pitch: 0.0, bank: 0 }, game.world);
+  game.aircraft.reset({ x: at.x, y: field.elevation + 31, z: at.z, heading: field.heading + 1, speed: 34, throttle: 0.3, fuel: 0.24, flaps: 2, pitch: 0.0, bank: 0 }, game.world);
   mission.time = 171;
   fly(game, 2.5, -0.01, -0.05, 0.3, 2);
   game.hud.toasts.length = 0;

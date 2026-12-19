@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { COLORS, STEP, WORLD } from './config.js';
 import { Aircraft } from './flight-model.js';
 import { AircraftModel } from './aircraft-model.js';
-import { buildAirfields } from './airfield.js';
+import { buildAirfields, updatePapis } from './airfield.js';
 import { CameraRig } from './camera-rig.js';
 import { Colliders } from './colliders.js';
 import { Effects } from './effects.js';
@@ -42,6 +42,7 @@ export class Game {
     this.scene.add(airfields.group);
     for (const obstacle of airfields.obstacles) this.colliders.add({ ...obstacle, kind: 'building' });
     this.windsocks = airfields.windsocks;
+    this.papis = airfields.papis;
     this.scene.add(buildForests(this.colliders), buildVillages(this.colliders), buildClouds());
     this.beacon = buildBeacon();
     this.scene.add(this.beacon);
@@ -117,6 +118,10 @@ export class Game {
     this.rig.snap();
     this.menu.hideAll();
     this.hud.toast(this.mission.objective(), 'info');
+    if (!this.hinted) {
+      this.hinted = true;
+      this.hud.toast('W/S pitch · A/D roll · R/F throttle · V flaps · C view · H help', 'info');
+    }
     this.input.capturePointer();
   }
 
@@ -303,6 +308,7 @@ export class Game {
       sock.rotation.z = -Math.max(0, 0.9 - w.length() * 0.12);
     }
     this.updateBeacon();
+    updatePapis(this.papis, a.position);
     this.effects.update(dt);
     this.rig.update(dt, a, this.model);
     this.sky.position.copy(this.camera.position);

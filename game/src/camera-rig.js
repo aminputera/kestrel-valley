@@ -102,7 +102,7 @@ export class CameraRig {
 
   orbit(dt, aircraft) {
     this.orbitAngle += dt * 0.12;
-    const radius = 26;
+    const radius = 19;
     this.position.set(
       aircraft.position.x + Math.cos(this.orbitAngle) * radius,
       aircraft.position.y + 6,

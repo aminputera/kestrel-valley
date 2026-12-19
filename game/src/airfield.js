@@ -4,6 +4,57 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { AIRFIELDS, runwayNumbers, runwayWorld } from './places.js';
 import { heightAt } from './terrain.js';
+import { AircraftModel } from './aircraft-model.js';
+import { AIRCRAFT } from './config.js';
+
+/** PAPI glide-slope angles, inner light to outer, in degrees. */
+const PAPI_ANGLES = [2.5, 2.83, 3.17, 3.5];
+
+/**
+ * Precision approach path indicators beside each landing end: four lights that show white above
+ * their angle and red below, so two white and two red means on the 3° glide path.
+ */
+function buildPapis(group, field) {
+  const papis = [];
+  for (const direction of [1, -1]) {
+    const touchdown = -direction * field.length / 2 + direction * 130;
+    const lights = PAPI_ANGLES.map((angle, index) => {
+      const across = -direction * (field.width / 2 + 14 + index * 9);
+      const at = runwayWorld(field, touchdown, across);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      box.position.set(at.x, field.elevation + 0.9, at.z);
+      box.rotation.y = -(field.heading * Math.PI) / 180;
+      group.add(box);
+      return { mesh: box, angle, x: at.x, z: at.z, y: field.elevation + 0.9 };
+    });
+    papis.push({ field, direction, lights });
+  }
+  return papis;
+}
+
+/** Sets every PAPI light red or white for an aircraft at `position`. */
+export function updatePapis(papis, position) {
+  for (const papi of papis) {
+    for (const light of papi.lights) {
+      const distance = Math.hypot(position.x - light.x, position.z - light.z);
+      const angle = (Math.atan2(position.y - light.y, Math.max(1, distance)) * 180) / Math.PI;
+      light.mesh.material.color.setHex(angle > light.angle ? 0xfff6e8 : 0xff2a1a);
+    }
+  }
+}
+
+/** A second KV-2 in its own colours, parked on the apron with its chocks in. */
+function parkAircraft(group, field, along, across, livery, obstacles) {
+  const model = new AircraftModel(livery);
+  const at = runwayWorld(field, along, across);
+  const ground = heightAt(at.x, at.z);
+  model.root.position.set(at.x, ground + AIRCRAFT.gearHeight, at.z);
+  model.root.rotation.y = -((field.heading + 90) * Math.PI) / 180;
+  model.propDisc.visible = false;
+  model.strobe.visible = false;
+  group.add(model.root);
+  obstacles.push({ x: at.x, z: at.z, radius: 5.5, top: ground + 3.2 });
+}
 
 /** Paints a runway's surface on a canvas: canvas top is the far end when landing along its heading. */
 function paintRunway(field) {
@@ -178,7 +229,9 @@ export function buildAirfields() {
   group.name = 'airfields';
   const obstacles = [];
   const windsocks = [];
+  const papis = [];
   for (const field of AIRFIELDS) {
+    papis.push(...buildPapis(group, field));
     group.add(buildRunway(field));
     group.add(buildRunwayLights(field));
     const side = -(field.width / 2 + 75);
@@ -200,6 +253,7 @@ export function buildAirfields() {
     group.add(tank);
     obstacles.push({ x: tankAt.x, z: tankAt.z, radius: 3.5, top: tankGround + 6 });
     windsocks.push(buildWindsock(group, field, obstacles));
+    parkAircraft(group, field, -10, side + 34, field.id === 'kestrel' ? { body: 0xdfe7ee, accent: 0x2d5f9a } : { body: 0xf2e3b5, accent: 0x2f7a4a }, obstacles);
   }
-  return { group, obstacles, windsocks };
+  return { group, obstacles, windsocks, papis };
 }
