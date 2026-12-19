@@ -54,6 +54,7 @@ export class Game {
     this.effects = new Effects(this.scene);
     this.sound = new SoundBoard();
     this.input = new Input(canvas);
+    this.input.onPointerLost = () => this.pause();
     this.rig = new CameraRig(this.camera);
     this.hud = new Hud(hudCanvas);
     this.menu = menu;
@@ -128,6 +129,7 @@ export class Game {
   pause() {
     if (this.state !== 'flying') return;
     this.state = 'paused';
+    this.pausedAt = performance.now();
     this.input.releasePointer();
     this.menu.showPause();
   }
@@ -165,7 +167,8 @@ export class Game {
         if (this.menu.isOpen('help')) this.closeHelp();
         else this.openHelp();
       } else if (this.state === 'flying') {
-        if (action === 'camera') this.rig.setMode(this.rig.mode === 'cockpit' ? 'chase' : 'cockpit');
+        if (action === 'capture') this.input.capturePointer();
+        else if (action === 'camera') this.rig.setMode(this.rig.mode === 'cockpit' ? 'chase' : 'cockpit');
         else if (action === 'flaps') {
           this.input.flaps = (this.input.flaps + 1) % 3;
           this.hud.toast(`Flaps ${['up', '10°', '25°'][this.input.flaps]}`, 'info');
@@ -173,7 +176,8 @@ export class Game {
         else if (action === 'pause') this.pause();
         else if (action === 'retry') this.start(this.missionId);
       } else if (this.state === 'paused') {
-        if (action === 'pause' || action === 'confirm') this.resume();
+        // The Escape that released the mouse may arrive after the pause it caused: it must not resume.
+        if ((action === 'pause' || action === 'confirm') && performance.now() - this.pausedAt > 400) this.resume();
         else if (action === 'retry') this.start(this.missionId);
       } else if (this.state === 'debrief') {
         if (action === 'confirm' || action === 'retry') this.start(this.missionId);

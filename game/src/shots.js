@@ -70,8 +70,8 @@ function cockpit(game) {
   game.rig.setMode('cockpit');
   const mission = game.mission;
   const village = villageById('millbrook');
-  const ground = heightAt(village.x + 1250, village.z - 60);
-  game.aircraft.reset({ x: village.x + 1250, y: Math.max(ground, 80) + 95, z: village.z - 60, heading: 272, speed: 44, throttle: 0.6, fuel: 0.52, flaps: 1, pitch: -0.02, bank: 0 }, game.world);
+  const ground = heightAt(village.x + 860, village.z - 40);
+  game.aircraft.reset({ x: village.x + 860, y: Math.max(ground, 80) + 70, z: village.z - 40, heading: 272, speed: 44, throttle: 0.6, fuel: 0.52, flaps: 1, pitch: -0.02, bank: 0 }, game.world);
   mission.time = 64;
   fly(game, 9, -0.035, 0.0, 0.6, 1);
   game.hud.toasts.length = 0;

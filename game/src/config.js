@@ -15,7 +15,7 @@ export const FPM_PER_MS = 196.8504;
 /** The valley: a square world centred on the origin. North is -Z, east is +X. */
 export const WORLD = {
   half: 4800,
-  cells: 240,
+  cells: 320,
   seed: 1779,
   waterLevel: 0,
   /** Past this distance from the centre the HUD warns; past `limit` the sortie ends. */

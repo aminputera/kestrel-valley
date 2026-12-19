@@ -39,7 +39,8 @@ export class Input {
     this.flaps = 0;
     this.invertPitch = false;
     this.mouseFlight = false;
-    this.enabled = true;
+    this.releasing = false;
+    this.onPointerLost = null;
 
     window.addEventListener('keydown', (event) => {
       if (event.code in ACTION_KEYS && !event.repeat) this.actions.push(ACTION_KEYS[event.code]);
@@ -54,6 +55,7 @@ export class Input {
     target.addEventListener('mousedown', (event) => {
       if (event.button === 2) this.actions.push('camera');
       else if (event.button === 0 && this.mouseFlight) this.actions.push('drop');
+      else if (event.button === 0) this.actions.push('capture');
     });
     target.addEventListener('contextmenu', (event) => event.preventDefault());
     target.addEventListener('wheel', (event) => {
@@ -66,11 +68,15 @@ export class Input {
       this.mouse.y = Math.max(-1, Math.min(1, this.mouse.y + event.movementY / 260));
     });
     document.addEventListener('pointerlockchange', () => {
+      const was = this.mouseFlight;
       this.mouseFlight = document.pointerLockElement === target;
       if (!this.mouseFlight) {
         this.mouse.x = 0;
         this.mouse.y = 0;
+        // The browser let the mouse go (Escape takes it back before any key event): tell the game.
+        if (was && !this.releasing && this.onPointerLost) this.onPointerLost();
       }
+      this.releasing = false;
     });
   }
 
@@ -87,7 +93,10 @@ export class Input {
   }
 
   releasePointer() {
-    if (document.pointerLockElement === this.target) document.exitPointerLock();
+    if (document.pointerLockElement === this.target) {
+      this.releasing = true;
+      document.exitPointerLock();
+    }
   }
 
   held(name) {
