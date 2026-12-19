@@ -58,8 +58,8 @@ export const AIRCRAFT = {
   steerRate: 0.7,
   maxGroundPitch: 0.24,
   /** Fuel: fraction of a full tank burned per second at idle and at full power. */
-  fuelIdleBurn: 0.0006,
-  fuelFullBurn: 0.0042,
+  fuelIdleBurn: 0.0004,
+  fuelFullBurn: 0.0025,
   refuelRate: 0.12,
   /** Speeds that matter to the pilot, m/s. */
   overspeed: 98,

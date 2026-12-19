@@ -7,7 +7,7 @@ import { surfaceAt } from './terrain.js';
 import { Crate, DropZone, RingMarker } from './markers.js';
 
 /** A ring course from waypoints (x, z, height above the ground or lake). */
-function course(points, radius = 20) {
+function course(points, radius = 24) {
   return points.map(([x, z, agl]) => ({ x, z, y: surfaceAt(x, z) + agl, radius }));
 }
 
@@ -17,17 +17,17 @@ export const MISSIONS = [
     title: 'First Light Circuit',
     tagline: 'Thread 13 rings down the valley, then land at Kestrel Field.',
     brief: 'A dawn proving flight. Low over the runway, across Mirror Lake, up the Stonegate valley, back past Fernhollow and down to land. Clip a ring and you take damage; miss one and you turn back for it.',
-    start: { x: 0, y: 235, z: 2500, heading: 0, speed: 48, throttle: 0.7, fuel: 0.7 },
+    start: { x: 0, y: 235, z: 2500, heading: 0, speed: 48, throttle: 0.7, fuel: 0.9 },
     wind: { from: 200, speed: 3, gust: 1 },
-    timeLimit: 480,
+    timeLimit: 540,
     parTime: 330,
-    stars: [1800, 2600, 3200],
+    stars: [1800, 2400, 2900],
     stages: [
       {
         type: 'rings',
         label: 'Fly through the rings',
         rings: course([
-          [0, 1800, 85], [0, 820, 26], [-90, -170, 50], [-420, -1000, 40], [-1100, -1700, 45],
+          [0, 1800, 85], [0, 820, 32], [-90, -170, 50], [-420, -1000, 40], [-1100, -1700, 45],
           [-1650, -2550, 70], [-950, -3450, 120], [480, -3350, 125], [1500, -2350, 105],
           [1850, -1050, 85], [1750, -250, 70], [950, 420, 70], [0, 2100, 75],
         ]),
@@ -44,7 +44,7 @@ export const MISSIONS = [
     wind: { from: 240, speed: 6, gust: 2 },
     timeLimit: 600,
     parTime: 200,
-    stars: [2100, 2700, 3200],
+    stars: [1200, 1500, 1750],
     stages: [
       { type: 'takeoff', label: 'Take off from Kestrel Field' },
       { type: 'flyTo', field: 'pinecrest', radius: 1300, label: 'Fly to Pinecrest Strip' },
@@ -56,11 +56,11 @@ export const MISSIONS = [
     title: 'Valley Supply Drop',
     tagline: 'Parachute crates onto three villages, then come home.',
     brief: 'Millbrook, Stonegate and Fernhollow have lit red flares. Release with Space or a left click; the crate falls clear, then drifts down under its chute, so release short of the bullseye. Five crates aboard.',
-    start: { x: 300, y: 180, z: 1900, heading: 300, speed: 45, throttle: 0.7, fuel: 0.6 },
+    start: { x: 300, y: 180, z: 1900, heading: 300, speed: 45, throttle: 0.7, fuel: 0.75 },
     wind: { from: 300, speed: 4, gust: 1.5 },
     timeLimit: 720,
     parTime: 330,
-    stars: [2200, 3000, 3600],
+    stars: [2000, 2600, 3000],
     stages: [
       { type: 'drops', zones: ['millbrook', 'stonegate', 'fernhollow'], crates: 5, label: 'Drop supplies on the flares' },
       { type: 'land', field: 'kestrel', label: 'Return to Kestrel Field and land' },
@@ -71,11 +71,11 @@ export const MISSIONS = [
     title: 'Ridge Runner',
     tagline: 'Leave the mesa in a gusty north-westerly and race the ridges home.',
     brief: 'Take off from Pinecrest Strip toward the valley, then six rings through the northern ridges with the wind gusting off the peaks. Watch your speed in the climbs and land at Kestrel Field.',
-    start: { field: 'pinecrest', along: 320, heading: 240, speed: 0, onGround: true, throttle: 0, fuel: 0.55, flaps: 1 },
+    start: { field: 'pinecrest', along: 320, heading: 240, speed: 0, onGround: true, throttle: 0, fuel: 0.6, flaps: 1 },
     wind: { from: 310, speed: 8, gust: 4 },
     timeLimit: 600,
     parTime: 300,
-    stars: [2000, 2700, 3200],
+    stars: [1500, 1900, 2200],
     stages: [
       { type: 'takeoff', label: 'Take off from Pinecrest Strip' },
       {
@@ -84,7 +84,7 @@ export const MISSIONS = [
         rings: course([
           [1500, -3050, 90], [400, -3700, 110], [-900, -3650, 120], [-1700, -2700, 80],
           [-1350, -1500, 60], [-500, -400, 70],
-        ], 18),
+        ], 22),
       },
       { type: 'land', field: 'kestrel', label: 'Land at Kestrel Field and stop' },
     ],

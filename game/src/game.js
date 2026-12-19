@@ -14,7 +14,7 @@ import { Input } from './input.js';
 import { MISSIONS, MissionRun, missionById, resolveStart, windVector } from './missions.js';
 import { buildBeacon } from './markers.js';
 import { airfieldAt, airfieldById, runwayAt } from './places.js';
-import { buildClouds, buildForests, buildLights, buildSky, buildVillages, SUN_DIRECTION } from './scenery.js';
+import { buildClouds, buildForests, buildLights, buildRoads, buildSky, buildVillages, SUN_DIRECTION } from './scenery.js';
 import { SoundBoard } from './audio.js';
 import { buildTerrainMesh, buildWater } from './terrain-mesh.js';
 import { heightAt, normalAt } from './terrain.js';
@@ -36,7 +36,7 @@ export class Game {
     const lights = buildLights();
     this.sun = lights.sun;
     this.scene.add(lights.hemi, this.sun, this.sun.target);
-    this.scene.add(buildTerrainMesh(), buildWater());
+    this.scene.add(buildTerrainMesh(), buildWater(), buildRoads());
     this.colliders = new Colliders();
     const airfields = buildAirfields();
     this.scene.add(airfields.group);
@@ -225,6 +225,9 @@ export class Game {
       this.rig.shake = 2.5;
       this.rig.watch(a);
       a.velocity.set(0, 0, 0);
+      // The wreck comes to rest on the ground (or the lake) where it hit, wings askew.
+      a.position.y = Math.max(heightAt(a.position.x, a.position.z), WORLD.waterLevel) + 0.6;
+      a.rpm = 0;
     } else if (event.type === 'touchdown') {
       this.effects.emit('dust', a.position.clone().setY(a.position.y - 1.3), null, 10 + Math.round(event.sink * 4), 3);
       this.rig.shake = Math.min(1.5, event.sink * 0.3);
@@ -242,8 +245,14 @@ export class Game {
   trailSmoke(dt) {
     const a = this.aircraft;
     this.smokeClock += dt;
-    if (this.smokeClock < 0.06 || a.crashed) return;
+    if (this.smokeClock < 0.06) return;
     this.smokeClock = 0;
+    if (a.crashed) {
+      // The wreck burns: a column of smoke with flames at its foot.
+      this.effects.emit('darkSmoke', a.position, this.world.wind, 1, 2);
+      if (Math.random() < 0.5) this.effects.emit('fire', a.position, null, 1, 3);
+      return;
+    }
     if (a.damage > 0.35) {
       const at = a.position.clone().addScaledVector(a.forward, 2.6);
       this.effects.emit(a.damage > 0.7 ? 'darkSmoke' : 'smoke', at, null, 1, 0.8);
@@ -283,7 +292,7 @@ export class Game {
     const a = this.aircraft;
     this.model.root.position.copy(a.position);
     this.model.root.quaternion.copy(a.quaternion);
-    this.model.root.visible = !a.crashed;
+    this.model.root.visible = true;
     this.model.animate(a, this.state === 'flying' ? this.controls : { pitch: 0, roll: -0.15, yaw: 0 }, dt);
     this.sun.position.copy(a.position).addScaledVector(SUN_DIRECTION, 400);
     this.sun.target.position.copy(a.position);

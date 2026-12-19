@@ -8,12 +8,12 @@ const POOL = 700;
 
 const KINDS = {
   smoke: { color: 0x6c6c6c, end: 0xb9bcc0, life: 3.2, size: [1.2, 6], rise: 2.5, drag: 1.2, gravity: 0 },
-  darkSmoke: { color: 0x2b2b2b, end: 0x77797d, life: 6, size: [3, 16], rise: 6, drag: 0.8, gravity: 0 },
-  fire: { color: 0xffb02e, end: 0xd9381e, life: 1.1, size: [3, 7], rise: 4, drag: 1.5, gravity: 0 },
+  darkSmoke: { color: 0x3a3a3c, end: 0x9a9da2, life: 7, size: [2, 9], rise: 10, drag: 0.5, gravity: 0 },
+  fire: { color: 0xffd04a, end: 0xe2461f, life: 1.2, size: [2, 6], rise: 5, drag: 1.5, gravity: 0 },
   dust: { color: 0xcdb68a, end: 0xe3d6bb, life: 1.6, size: [0.6, 3.5], rise: 0.8, drag: 2.5, gravity: 0 },
   spray: { color: 0xe8f4ff, end: 0xffffff, life: 1.4, size: [1, 2.5], rise: 0, drag: 0.6, gravity: 9.8 },
   debris: { color: 0x3a3a3a, end: 0x222222, life: 2.6, size: [0.5, 0.4], rise: 0, drag: 0.3, gravity: 9.8 },
-  flareRed: { color: 0xff3d2e, end: 0xffb3a8, life: 7, size: [2, 12], rise: 5, drag: 0.4, gravity: 0 },
+  flareRed: { color: 0xff3d2e, end: 0xffc2b8, life: 8, size: [3, 17], rise: 7, drag: 0.35, gravity: 0 },
   sparkle: { color: 0xfff2a8, end: 0xffffff, life: 0.8, size: [0.8, 0.1], rise: 0, drag: 2, gravity: 0 },
 };
 
@@ -71,9 +71,9 @@ export class Effects {
 
   /** A crash: a fireball, a column of black smoke and scattered debris. */
   explode(position, velocity) {
-    this.emit('fire', position, velocity ? velocity.clone().multiplyScalar(0.2) : null, 40, 14);
-    this.emit('darkSmoke', position, null, 30, 8);
-    this.emit('debris', position, velocity ? velocity.clone().multiplyScalar(0.3) : null, 30, 18);
+    this.emit('fire', position, velocity ? velocity.clone().multiplyScalar(0.15) : null, 26, 16);
+    this.emit('darkSmoke', position, null, 10, 14);
+    this.emit('debris', position, velocity ? velocity.clone().multiplyScalar(0.3) : null, 30, 22);
   }
 
   clear() {

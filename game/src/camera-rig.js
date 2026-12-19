@@ -37,9 +37,11 @@ export class CameraRig {
     this.mode = 'watch';
     const back = this.scratch.a.copy(aircraft.velocity).setY(0);
     if (back.lengthSq() < 1) back.copy(aircraft.forward).setY(0);
-    back.normalize().multiplyScalar(-34);
+    back.normalize().multiplyScalar(-75);
+    back.x += back.z * 0.4;
+    back.z -= back.x * 0.4;
     this.position.copy(aircraft.position).add(back);
-    this.position.y = Math.max(this.position.y + 12, heightAt(this.position.x, this.position.z) + 8);
+    this.position.y = Math.max(this.position.y + 28, heightAt(this.position.x, this.position.z) + 20);
     this.snapNext = false;
   }
 

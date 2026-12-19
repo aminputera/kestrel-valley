@@ -6,6 +6,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { AIRCRAFT, FEET_PER_M, FPM_PER_MS, KNOTS_PER_MS, WORLD } from './config.js';
 import { AIRFIELDS, VILLAGES, runwayWorld } from './places.js';
 import { GRID, groundColor, heights } from './terrain.js';
+import { ROADS } from './scenery.js';
 
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -95,6 +96,13 @@ export class Hud {
     this.toasts = this.toasts.filter((toast) => toast.age < 4.5);
     if (!state.showHud) return;
     const a = state.aircraft;
+    if (a.crashed) {
+      // After a crash the instruments go dark: only the mission card and what happened remain.
+      this.drawMissionCard(state);
+      this.hudText('CRASHED', this.width / 2, this.height * 0.22, 46 * this.u, RED, 'center', SANS);
+      this.hudText(a.crashReason, this.width / 2, this.height * 0.22 + 42 * this.u, 20 * this.u, '#ffe7b8', 'center', SANS);
+      return;
+    }
     if (state.mission) this.drawTarget(state);
     if (state.dropPoint) this.drawDropSight(state);
     if (state.cockpit) this.drawFlightPath(state);
@@ -709,6 +717,18 @@ export class Hud {
       g.beginPath();
       g.moveTo(ax, ay);
       g.lineTo(bx, by);
+      g.stroke();
+    }
+    // Roads.
+    g.strokeStyle = 'rgba(240, 224, 190, 0.85)';
+    g.lineWidth = 1.2 * u;
+    for (const road of ROADS) {
+      g.beginPath();
+      road.forEach(([rx, rz], index) => {
+        const [mx, my] = toMap(rx, rz);
+        if (index === 0) g.moveTo(mx, my);
+        else g.lineTo(mx, my);
+      });
       g.stroke();
     }
     // Villages.
